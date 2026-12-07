@@ -1,19 +1,44 @@
-# BladeCut
+<div align="center">
+  <img src="apps/desktop/src-tauri/icons/128x128@2x.png" alt="BladeCut icon" width="84" height="84" />
+  <h1>BladeCut</h1>
+  <p>
+    <strong>Native, studio-grade lossless video/audio cutter, merger, track extractor, and Smart Cut workstation built in Rust.</strong>
+  </p>
+  <p>
+    <a href="https://github.com/isaquegozzi/bladecut/actions/workflows/ci.yml">
+      <img src="https://github.com/isaquegozzi/bladecut/actions/workflows/ci.yml/badge.svg" alt="CI" />
+    </a>
+    <img src="https://img.shields.io/badge/Rust-2024-F59E0B?style=flat&logo=rust&logoColor=white" alt="Rust" />
+    <img src="https://img.shields.io/badge/Tauri-2.x-24C8DB?style=flat&logo=tauri&logoColor=white" alt="Tauri 2" />
+    <img src="https://img.shields.io/badge/FFmpeg-libav%20in--process-007808?style=flat&logo=ffmpeg&logoColor=white" alt="FFmpeg" />
+    <img src="https://img.shields.io/badge/License-MIT%20%2F%20Apache--2.0-8B929E?style=flat" alt="MIT / Apache-2.0" />
+  </p>
+  <p>
+    <em>Zero Electron · 13.96 MB native binary · 370 ms cold start · WebGL2 YUV420P preview · Surgical Smart Cut</em>
+  </p>
+</div>
 
-**Native, studio-grade lossless video/audio cutter, merger, track extractor, and Smart Cut workstation built in Rust.**
+<p align="center">
+  <img src="docs/assets/bladecut-demo.gif" alt="BladeCut live 60fps capture: HEVC B-frames playback, magnetic keyframe split, multi-track inspector, and 564 ms verified lossless export" width="100%" />
+</p>
 
-BladeCut is a clean-room native Rust rewrite of the lossless media cutting workflow — replacing heavy Electron runtimes with an in-process `libavformat` / `libavcodec` / `libswscale` / `libswresample` Rust engine, a zero-GC WebGL2 YUV420P preview monitor, and a 60–120 fps Canvas 2D timeline with real keyframe-rail precision.
+<p align="center">
+  <sub>
+    Real native Linux capture (1440×900): HEVC B-frames playback via WebGL2 YUV420P → magnetic keyframe split (<code>Shift+→</code> / <code>S</code>) → multi-track inspector → 3 lossless MKV segments exported &amp; DTS-verified in <strong>564 ms</strong>.<br />
+    Prefer MP4? <a href="media/launch-video/out/bladecut-readme-preview.mp4">Download the 14 s H.264 preview (360 KB)</a> or render the full 60 fps launch films from <a href="media/launch-video/"><code>media/launch-video/</code></a>.
+  </sub>
+</p>
 
 > [!NOTE]
-> **Clean-Room Open Source (`MIT OR Apache-2.0`)**: Written from scratch in Rust with zero GPL code copied from any existing editor. Dynamically links to system FFmpeg (LGPL-compatible runtime boundary).
-
-### Live Demo Preview
-
-[Watch the 14 s native Linux capture (`bladecut-readme-preview.mp4`, 360 KB)](media/launch-video/out/bladecut-readme-preview.mp4) — real HEVC B-frames decoding via WebGL2 YUV420P, magnetic keyframe splitting, multi-track inspection, and 3-segment verified lossless export in **564 ms**.
+> **Clean-Room Open Source (`MIT OR Apache-2.0`)**: Written from scratch in Rust with zero GPL code copied from any existing editor. Dynamically links to system FFmpeg libraries (LGPL-compatible runtime boundary).
 
 ---
 
 ## Real Hardware Benchmarks (`BladeCut v0.1.0` vs `LosslessCut Electron v3.70.2`)
+
+<p align="center">
+  <img src="docs/assets/benchmark-comparison.png" alt="BladeCut Rust vs LosslessCut Electron v3.70.2 real benchmark comparison" width="100%" />
+</p>
 
 Measured on real Linux hardware (`AMD Ryzen 5 5600G`, `NVIDIA GeForce RTX 3060`, `Arch/Omarchy Linux`, `Wayland / Hyprland`) via the reproducible harness in [`benchmarks/run.sh`](benchmarks/run.sh) (3-trial medians per GUI scenario with isolated `XDG_CONFIG_HOME`, 5-run medians on `tmpfs` for engine operations). Raw telemetry lives in [`benchmarks/results.json`](benchmarks/results.json).
 
@@ -33,6 +58,29 @@ Measured on real Linux hardware (`AMD Ryzen 5 5600G`, `NVIDIA GeForce RTX 3060`,
 
 ---
 
+## Studio Interface
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/assets/hero-studio.png" alt="BladeCut main studio viewport, filmstrip thumbnails, waveform, and amber keyframe rail" width="100%" />
+      <p align="center"><sub><strong>Universal Preview &amp; Keyframe Rail</strong> — In-process HEVC B-frames decoding via WebGL2 YUV420P, 12-tile LRU filmstrip, normalized PCM peak/RMS waveform, and Closed IDR / Open-GOP CRA keyframe markers.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/assets/inspector-drawer.png" alt="BladeCut multi-segment timeline and retractable inspector drawer" width="100%" />
+      <p align="center"><sub><strong>Segments, Auto-Detect &amp; Track Matrix</strong> — Retractable right-hand inspector with cut list, one-click silence &amp; scene-change detection, and per-stream toggle/metadata controls (HEVC, AAC, Opus, SRT).</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="docs/assets/export-verified.png" alt="BladeCut export modal showing Lossless Stream Copy, Smart Cut Hybrid, and 564 ms DTS-verified export" width="76%" />
+      <p align="center"><sub><strong>Transparent Verified Export</strong> — Choose Lossless Stream Copy or Hybrid Smart Cut, preview exact destination filenames &amp; FFmpeg command, and automatically verify monotonic DTS &amp; stream counts post-export.</sub></p>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Capabilities
 
 - **Zero-Reencode Lossless Cut**: Instant packet-level stream copy with `avoid_negative_ts make_zero`, Matroska B-frame DTS compensation, Display Matrix rotation preservation, chapter/attachment retention, and atomic sibling temp-file replacement (`rename` with exponential retry).
@@ -42,7 +90,7 @@ Measured on real Linux hardware (`AMD Ryzen 5 5600G`, `NVIDIA GeForce RTX 3060`,
 - **Lossless Merge & Track Extraction**: Pre-flight codec/resolution/timebase compatibility checker before concat, per-stream enable/disable/rename matrix, automatic chapter markers at file boundaries, and single-click lossless track extraction.
 - **Automated Silence & Scene Detection**: Native Rust PCM RMS silence detection (`Bounding` or `MidpointSplit` modes for one-click podcast/lecture pause removal) and scene-cut detection.
 - **Unlimited Undo/Redo & Project Persistence**: Command-pattern edit history with continuous drag gesture coalescing and `.bladecut.json` session files.
-- **Headless CLI (`bladecut`)**: Scriptable 2.2 MB binary exposing `probe`, `cut`, `smart-cut`, `merge`, `tracks`, and `detect` with machine-readable `--json` output and post-export `ffprobe`/in-process invariant verification.
+- **Headless CLI (`bladecut`)**: Scriptable 2.2 MB binary exposing `probe`, `cut`, `smart-cut`, `merge`, `tracks`, and `detect` with machine-readable `--json` output and post-export invariant verification.
 
 ---
 
@@ -63,7 +111,7 @@ bladecut/
 ├── tests/fixtures/        # Deterministic synthetic media suite (HEVC B-frames, VFR,
 │                          # Display Matrix rotation, silence pauses, truncated MOV)
 ├── benchmarks/            # Reproducible benchmark harness (`run.sh` -> `results.json`)
-├── docs/                  # Clean-room `SPEC.md` and `ADR-001-ui-and-media-stack.md`
+├── docs/                  # Clean-room `SPEC.md`, `ADR-001`, and README visual assets
 ├── DESIGN.md              # Locked studio design tokens & WCAG AA contrast specification
 └── media/launch-video/    # Remotion data-driven launch video consuming `results.json`
 ```
