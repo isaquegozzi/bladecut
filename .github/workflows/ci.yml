@@ -7,20 +7,23 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: write
+
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   rust-core-and-media:
     name: Rust Core, Media & CLI (Linux)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
       - name: Install FFmpeg & native dev libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             ffmpeg libavformat-dev libavcodec-dev libavutil-dev libavfilter-dev libavdevice-dev \
             libswscale-dev libswresample-dev libclang-dev pkg-config \
             libasound2-dev libpipewire-0.3-dev
@@ -45,7 +48,7 @@ jobs:
 
   frontend-check:
     name: Desktop UI TypeScript & Vite Build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -60,7 +63,7 @@ jobs:
           npm run build
 
   desktop-bundle:
-    name: Desktop Bundle (${{ matrix.os }})
+    name: Desktop & CLI Release (${{ matrix.os }})
     needs: [rust-core-and-media, frontend-check]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     strategy:
@@ -68,11 +71,11 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
-            target: AppImage & deb
+            platform: linux-x86_64
           - os: macos-latest
-            target: dmg
+            platform: macos-arm64
           - os: windows-latest
-            target: msi
+            platform: windows-x86_64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -87,7 +90,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
             ffmpeg libavformat-dev libavcodec-dev libavutil-dev libavfilter-dev libavdevice-dev \
             libswscale-dev libswresample-dev libclang-dev pkg-config \
@@ -97,12 +100,29 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install ffmpeg pkg-config
 
-      - name: Build Tauri 2 desktop app
+      - name: Install Windows LGPL FFmpeg shared SDK
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-win64-lgpl-shared-7.1.zip"
+          Invoke-WebRequest -Uri $url -OutFile ffmpeg.zip
+          Expand-Archive -Path ffmpeg.zip -DestinationPath C:\ffmpeg-sdk
+          $dir = (Get-ChildItem C:\ffmpeg-sdk -Directory | Select-Object -First 1).FullName
+          "FFMPEG_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "$dir\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+          if (Test-Path "C:\Program Files\LLVM\bin") {
+            "LIBCLANG_PATH=C:\Program Files\LLVM\bin" | Out-File -FilePath $env:GITHUB_ENV -Append
+          }
+
+      - name: Build CLI release binary
+        run: cargo build --release --bin bladecut
+        shell: bash
+
+      - name: Build Tauri 2 desktop installers
         working-directory: apps/desktop
         run: |
-          npm install
+          npm ci || npm install
           npm run build
-          npx tauri build --no-bundle || true
           if [ "${{ runner.os }}" = "Linux" ]; then
             npx tauri build --bundles deb,appimage || npx tauri build --bundles deb
           elif [ "${{ runner.os }}" = "macOS" ]; then
@@ -112,12 +132,24 @@ jobs:
           fi
         shell: bash
 
+      - name: Collect release artifacts
+        shell: bash
+        run: |
+          mkdir -p release-assets
+          cp target/release/bladecut "release-assets/bladecut-${{ matrix.platform }}" 2>/dev/null || true
+          cp target/release/bladecut.exe "release-assets/bladecut-${{ matrix.platform }}.exe" 2>/dev/null || true
+          find apps/desktop/src-tauri/target/release/bundle -type f \( -name "*.AppImage" -o -name "*.deb" -o -name "*.dmg" -o -name "*.msi" \) -exec cp {} release-assets/ \; 2>/dev/null || true
+          ls -lh release-assets/
+
       - uses: actions/upload-artifact@v4
         with:
-          name: bladecut-${{ runner.os }}
-          path: |
-            apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage
-            apps/desktop/src-tauri/target/release/bundle/deb/*.deb
-            apps/desktop/src-tauri/target/release/bundle/dmg/*.dmg
-            apps/desktop/src-tauri/target/release/bundle/msi/*.msi
+          name: bladecut-${{ matrix.platform }}
+          path: release-assets/*
           if-no-files-found: warn
+
+      - name: Attach assets to GitHub Release on version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          fail_on_unmatched_files: false
