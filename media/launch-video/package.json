@@ -1,0 +1,26 @@
+{
+  "name": "bladecut-launch-video",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:16x9": "remotion render src/index.ts BladeCutLaunch16x9 out/bladecut-launch-16x9.mp4 --props=../../benchmarks/results.json --codec=h264 --crf=18 --pixel-format=yuv420p",
+    "render:9x16": "remotion render src/index.ts BladeCutLaunch9x16 out/bladecut-launch-9x16.mp4 --props=../../benchmarks/results.json --codec=h264 --crf=18 --pixel-format=yuv420p",
+    "render:readme": "remotion render src/index.ts BladeCutReadmePreview out/bladecut-readme-preview.mp4 --props=../../benchmarks/results.json --codec=h264 --crf=23 --pixel-format=yuv420p"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.2.5",
+    "@fontsource/jetbrains-mono": "^5.2.5",
+    "@remotion/cli": "^4.0.290",
+    "@remotion/media-utils": "^4.0.290",
+    "@remotion/transitions": "^4.0.290",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "remotion": "^4.0.290"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.4",
+    "typescript": "^5.8.3"
+  }
+}

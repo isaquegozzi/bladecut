@@ -1,0 +1,16 @@
+[package]
+name = "bladecut-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Core session model, segments, unlimited undo/redo, project serialization, and filename templating for BladeCut."
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+uuid = { workspace = true }

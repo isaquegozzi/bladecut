@@ -1,0 +1,54 @@
+{
+  "measured_at": "2026-12-07T17:08:00Z",
+  "environment": {
+    "os": "Linux-7.3.6-11-omarchy-x86_64-with-glibc2.44",
+    "display": "wayland (Hyprland)",
+    "cpu": "AMD Ryzen 5 5600G with Radeon Graphics",
+    "gpu": "NVIDIA GeForce RTX 3060"
+  },
+  "losslesscut_electron": {
+    "version": "v3.70.2",
+    "installer_size_mb": 211.1,
+    "unpacked_size_mb": 597.9,
+    "cold_start_ms": 2241.0,
+    "idle_ram_mb": 826.6,
+    "idle_pss_mb": 434.4,
+    "idle_private_mb": 314.9,
+    "active_ram_mb": 850.2,
+    "active_pss_mb": 460.4,
+    "active_private_mb": 337.0,
+    "idle_cpu_percent": 0.52,
+    "active_cpu_percent": 68.13,
+    "process_count": 7,
+    "ffprobe_ms": 52.8,
+    "lossless_cut_ms": 29.9
+  },
+  "bladecut_rust": {
+    "version": "v0.1.0",
+    "binary_size_mb": 13.96,
+    "cli_size_mb": 2.21,
+    "cold_start_ms": 369.7,
+    "idle_ram_mb": 632.9,
+    "idle_pss_mb": 348.3,
+    "idle_private_mb": 258.5,
+    "active_ram_mb": 721.5,
+    "active_pss_mb": 432.8,
+    "active_private_mb": 340.7,
+    "idle_cpu_percent": 0.0,
+    "active_cpu_percent": 1.61,
+    "process_count": 3,
+    "probe_and_keyframes_ms": 58.0,
+    "lossless_cut_ms": 131.0,
+    "lossless_cut_verified_ms": 119.6,
+    "smart_cut_ms": 471.3
+  },
+  "deltas": {
+    "idle_ram_reduction_percent": 23.4,
+    "idle_pss_reduction_percent": 19.8,
+    "active_ram_reduction_percent": 15.1,
+    "active_pss_reduction_percent": 6.0,
+    "startup_speedup_x": 6.06,
+    "binary_size_reduction_percent": 93.4,
+    "unpacked_size_reduction_percent": 97.7
+  }
+}

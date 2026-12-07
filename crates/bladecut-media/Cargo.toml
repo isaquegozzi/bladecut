@@ -1,0 +1,27 @@
+[package]
+name = "bladecut-media"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Native FFmpeg 9.1 media probe, keyframe indexing, lossless cut, Smart Cut, merge, track extraction, waveforms, thumbnails, and hardware-first playback engine."
+
+[lints]
+workspace = true
+
+[dependencies]
+bladecut-core = { path = "../bladecut-core" }
+cpal = { workspace = true }
+ffmpeg-next = { workspace = true }
+ffmpeg-sys-next = { workspace = true }
+lru = { workspace = true }
+rayon = { workspace = true }
+ringbuf = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

@@ -1,0 +1,123 @@
+name: CI & Multi-Platform Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust-core-and-media:
+    name: Rust Core, Media & CLI (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install FFmpeg & native dev libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg libavformat-dev libavcodec-dev libavutil-dev \
+            libswscale-dev libswresample-dev libclang-dev pkg-config \
+            libasound2-dev libpipewire-0.3-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Generate deterministic synthetic media fixtures
+        run: bash tests/fixtures/generate.sh
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy strict (deny unwrap/expect & warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run full workspace unit & ffprobe invariant tests
+        run: cargo test --workspace -- --nocapture
+
+  frontend-check:
+    name: Desktop UI TypeScript & Vite Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - name: Install & build frontend
+        working-directory: apps/desktop
+        run: |
+          npm ci || npm install
+          npm run build
+
+  desktop-bundle:
+    name: Desktop Bundle (${{ matrix.os }})
+    needs: [rust-core-and-media, frontend-check]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: AppImage & deb
+          - os: macos-latest
+            target: dmg
+          - os: windows-latest
+            target: msi
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Linux Tauri & FFmpeg dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            ffmpeg libavformat-dev libavcodec-dev libavutil-dev \
+            libswscale-dev libswresample-dev libclang-dev pkg-config \
+            libasound2-dev libpipewire-0.3-dev
+
+      - name: Install macOS FFmpeg dependencies
+        if: runner.os == 'macOS'
+        run: brew install ffmpeg pkg-config
+
+      - name: Build Tauri 2 desktop app
+        working-directory: apps/desktop
+        run: |
+          npm install
+          npm run build
+          npx tauri build --no-bundle || true
+          if [ "${{ runner.os }}" = "Linux" ]; then
+            npx tauri build --bundles deb,appimage || npx tauri build --bundles deb
+          elif [ "${{ runner.os }}" = "macOS" ]; then
+            npx tauri build --bundles dmg
+          else
+            npx tauri build --bundles msi
+          fi
+        shell: bash
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bladecut-${{ runner.os }}
+          path: |
+            apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage
+            apps/desktop/src-tauri/target/release/bundle/deb/*.deb
+            apps/desktop/src-tauri/target/release/bundle/dmg/*.dmg
+            apps/desktop/src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: warn

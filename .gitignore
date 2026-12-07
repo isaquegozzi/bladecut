@@ -1,0 +1,42 @@
+# Rust / Cargo
+/target
+**/target
+**/*.rs.bk
+Cargo.lock
+
+# Node / Frontend / Launch Video
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.vite/
+*.tsbuildinfo
+
+# Tauri generated artifacts
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/target/
+
+# Synthetic test media & benchmarks (always generated locally / in CI)
+tests/fixtures/generated/
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.m2ts
+*.m4a
+*.wav
+*.flac
+!media/launch-video/public/sfx/*.wav
+
+# Launch video render outputs (keep tiny 360 KB README preview tracked)
+media/launch-video/out/*
+!media/launch-video/out/bladecut-readme-preview.mp4
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.log
+.env
+.env.local

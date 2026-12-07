@@ -1,0 +1,44 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/bladecut-core",
+  "crates/bladecut-media",
+  "crates/bladecut-cli",
+]
+exclude = [
+  "apps/desktop/src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/isaquegozzi/bladecut"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+
+[profile.release]
+strip = true
+opt-level = 3
+
+[workspace.dependencies]
+clap = { version = "4.5", features = ["derive"] }
+cpal = { version = "0.18.2", features = ["pipewire"] }
+ffmpeg-next = "9.1.0"
+ffmpeg-sys-next = "9.1.1"
+lru = "0.16"
+rayon = "1.11"
+ringbuf = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4", "serde"] }
